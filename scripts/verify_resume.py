@@ -102,7 +102,7 @@ def main() -> None:
     try:
         cfg = dict(base)
         cfg["paths"] = {
-            "run_dir": str(tmp / "runs"),
+            "runs_root": str(tmp / "runs"),
             "checkpoints": str(tmp / "checkpoints"),
         }
         cfg_path = tmp / "resume.yaml"

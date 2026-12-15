@@ -87,7 +87,9 @@ def main(argv: list[str] | None = None) -> dict:
     manifest = json.loads((data_dir / "manifest.json").read_text(encoding="utf-8"))
     data_shas = {s: manifest["tokens"]["splits"][s]["sha256"] for s in ("train", "val", "test")}
 
-    run_dir = Path(paths.get("run_dir", "runs/run")) if args.tag is None else Path("runs") / args.tag
+    run_dir = (
+        Path(paths.get("runs_root", "runs")) / args.tag if args.tag else Path(paths.get("run_dir", "runs/run"))
+    )
     ckpt_dir = Path(paths.get("checkpoints", "checkpoints")) / (args.tag or run_dir.name)
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     run_dir.mkdir(parents=True, exist_ok=True)
