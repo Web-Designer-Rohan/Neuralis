@@ -32,9 +32,12 @@ Updated: 2026-12-15 (UTC)
 ## Published artifacts
 
 - Source and docs: GitHub `main`.
-- Release `v0.1.0` with checkpoint, tokenizer, eval JSONs, and SHA256 files.
-- Remote restore test: `scripts/restore_from_remote.sh` passed (clone and
-  required files present).
+- Release `v0.1.0` (https://github.com/Web-Designer-Rohan/Neuralis/releases/tag/v0.1.0)
+  with checkpoint, tokenizer, eval JSONs, resume test, and SHA256SUMS.
+- Remote restore test: `scripts/restore_from_remote.sh` passed (fresh clone);
+  pytest in fresh clone: 21 passed. Release assets downloaded and verified
+  (all checksums OK; checkpoint loaded and generated text). Details in
+  `context/release-artifacts.md`.
 
 ## Remaining limitations
 

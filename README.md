@@ -6,6 +6,8 @@ byte-level BPE tokenizer (vocabulary 4,096), and was trained on
 **TinyStories V2 (GPT-4)** (license: CDLA-Sharing-1.0).
 
 - Repository: https://github.com/Web-Designer-Rohan/Neuralis
+- Release: https://github.com/Web-Designer-Rohan/Neuralis/releases/tag/v0.1.0
+  (checkpoint, tokenizer, evaluation JSONs, SHA256SUMS)
 - Model version: v0.1.0
 - Training hardware: 4 vCPU (AMD EPYC), 15 GiB RAM, **no GPU**
 - Total training time: **67 minutes** (4,000 steps, 16.38M tokens)
@@ -179,7 +181,8 @@ requirements.lock exact installed versions
   `v0.1.0` with SHA256. The file `context/resume-test.json` records the
   checkpoint/resume equivalence test.
 - Large raw data and intermediate checkpoints are **not** stored on GitHub.
-  They can be rebuilt from the download and commands above.
+  They can be rebuilt from the download and commands above. Asset hashes and
+  retrieval checks are in `context/release-artifacts.md`.
 
 ## Known limitations
 
