@@ -1,0 +1,11 @@
+Metadata-Version: 2.4
+Name: neuralis
+Version: 0.1.0
+Summary: A small decoder-only language model trained from scratch on CPU
+Requires-Python: >=3.11
+Requires-Dist: torch==2.9.1
+Requires-Dist: numpy==2.5.5
+Requires-Dist: PyYAML==6.0.5
+Requires-Dist: tokenizers==0.23.3
+Provides-Extra: dev
+Requires-Dist: pytest==9.2.0; extra == "dev"

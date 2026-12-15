@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neuralis"
+version = "0.1.0"
+description = "A small decoder-only language model trained from scratch on CPU"
+requires-python = ">=3.11"
+dependencies = [
+    "torch==2.9.1",
+    "numpy==2.5.5",
+    "PyYAML==6.0.5",
+    "tokenizers==0.23.3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

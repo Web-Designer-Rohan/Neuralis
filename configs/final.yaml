@@ -1,0 +1,36 @@
+# Final Neuralis training run (CPU-only).
+seed: 1337
+model:
+  vocab_size: 4096
+  d_model: 256
+  n_layers: 4
+  n_heads: 4
+  ffn_dim: 768
+  context_length: 256
+  rope_theta: 10000.0
+  tie_embeddings: true
+  pad_id: 0
+  bos_id: 1
+  eos_id: 2
+training:
+  threads: 4
+  batch_size: 16
+  grad_accum: 1
+  max_steps: 4000
+  warmup_steps: 200
+  lr: 0.003
+  min_lr: 0.0003
+  weight_decay: 0.1
+  grad_clip: 1.0
+  eval_every: 250
+  eval_batches: 20
+  eval_batch_size: 32
+  eval_windows: 64
+  checkpoint_every: 500
+  log_every: 50
+data:
+  dir: data/processed
+  tokenizer_dir: data/processed/tokenizer
+paths:
+  run_dir: runs/final
+  checkpoints: checkpoints
