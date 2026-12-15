@@ -119,6 +119,7 @@ def main(argv: list[str] | None = None) -> dict:
     eval_windows = fixed_windows(val_arr, ctx, max_windows=int(tcfg["eval_windows"]))
 
     start_step = 0
+    elapsed_before = 0.0
     rng = np.random.Generator(np.random.PCG64(seed + 1))
     if args.resume:
         ckpt = load_checkpoint(args.resume)
@@ -131,6 +132,7 @@ def main(argv: list[str] | None = None) -> dict:
         model.load_state_dict(ckpt["model"])
         optimizer.load_state_dict(ckpt["optimizer"])
         start_step = int(ckpt["step"])
+        elapsed_before = float(ckpt.get("elapsed_s", 0.0))
         restore_rng_state(ckpt["rng"])
         rng.bit_generator.state = ckpt["data_rng_state"]
         print(f"Resumed from {args.resume} at step {start_step}", flush=True)
@@ -161,17 +163,9 @@ def main(argv: list[str] | None = None) -> dict:
     model.train()
     step = start_step
     t_start = time.perf_counter()
-    tokens_seen = 0
+    tokens_seen = start_step * tokens_per_step
     last_log_t = t_start
-    last_log_tokens = 0
-    elapsed_before = 0.0
-    if args.resume and metrics_path.is_file():
-        lines = metrics_path.read_text(encoding="utf-8").splitlines()
-        for ln in reversed(lines):
-            rec = json.loads(ln)
-            if rec.get("step") == start_step:
-                elapsed_before = float(rec.get("elapsed_s", 0.0))
-                break
+    last_log_tokens = tokens_seen
 
     def save_ckpt(tag: str) -> Path:
         obj = {

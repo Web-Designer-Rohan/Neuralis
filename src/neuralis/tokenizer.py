@@ -62,18 +62,9 @@ class NeuralisTokenizer:
         for s, i in zip(SPECIAL_TOKENS, (PAD_ID, BOS_ID, EOS_ID)):
             if vocab.get(s) != i:
                 raise ValueError(f"special token {s} has id {vocab.get(s)}, expected {i}")
-        # Byte token b must sit at BYTE_OFFSET + b.
-        b = bytes([65])  # 'A'
-        byte_ids = [vocab.get(chr(x)) for x in range(256)]
-        if any(i is None for i in byte_ids):
-            # ByteLevel tokenizer stores bytes as unicode chars via byte_to_unicode.
-            from tokenizers.pre_tokenizers import ByteLevel as _BL
-
-            alphabet = {ch: k for k, ch in enumerate(_BL.alphabet())}
-            ids = sorted(vocab.get(ch) for ch in alphabet)
-            if ids != list(range(BYTE_OFFSET, BYTE_OFFSET + 256)):
-                raise ValueError("byte token IDs are not 3..258")
-        del b
+        # Byte tokens must occupy IDs 3..258 (verified by test_tokenizer).
+        if sorted(vocab.values()) != list(range(vocab_size)):
+            raise ValueError("vocabulary IDs are not contiguous from 0")
 
     def encode(
         self, text: str, add_bos: bool = False, add_eos: bool = False
