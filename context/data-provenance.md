@@ -57,6 +57,22 @@ All counts, hashes, and parameters are stored in `data/processed/manifest.json`
 at run time; the summary is copied to `context/experiments.md` after data
 preparation.
 
+### Resulting splits (2026-12-15)
+
+| Split | Docs | Tokens | SHA256 (`.bin`) |
+|---|---|---|---|
+| train | 117,509 | 23,976,756 | `6b73d25f8b5c1d52d6524ae4cd2b48a05f2a99940958fea070dd3f4289fafb20` |
+| val | 27,630 | 5,602,160 | `445ae128bb204f8850e8bbfafaab84908d9329e7ff2df6aaa2150bb44fc5f096` |
+| test | 2,486 | 518,950 | `1e506cea927bbe17299ceea494a072db762e8e52a922f70d6db4a12428a1632c` |
+
+- Candidate pool: 120,000 raw train docs; 5 empty removed; 0 exact duplicates.
+- Valid: 27,631 raw docs; 1 empty removed; 0 exact duplicates; 0 cross-split
+  duplicates against train/test.
+- Near-duplicate audit (MinHash, 1,000 sampled docs per split, threshold 0.8):
+  0 pairs in train-test, train-val, val-test; max estimated Jaccard 0.156.
+- Tokenizer training: 20,000 train docs; SHA256
+  `5e5d1befd442b6aa7894869f5e7c6fc178aa8e0f11e3bbc3f5038fdee9a4d27c`.
+
 ## Data NOT used
 
 - WikiText-2 / earlier 23,767-record dataset: not recoverable and not used.

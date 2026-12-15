@@ -2,42 +2,45 @@
 
 Updated: 2026-12-15 (UTC)
 
+## Status: complete (v0.1.0)
+
 ## Completed
 
 - Skills installed and verified: `~/.agents/skills/ponytail/SKILL.md`,
   `~/.agents/skills/task-decomposition/SKILL.md`.
-- Environment inspected: Ubuntu, 4 vCPU, 15 GiB RAM, no GPU, Python 3.14.4.
-- Recovery: no prior Neuralis code, data, or GitHub repo found; see
-  `context/RECOVERY_REPORT.md`.
-- GitHub repo created and pushed: https://github.com/Web-Designer-Rohan/Neuralis
-- Dataset: TinyStories V2 (GPT-4), CDLA-Sharing-1.0, verified and downloaded
-  with SHA256 hashes (`context/data-provenance.md`).
-- Data build: 117,509 train / 27,630 val / 2,486 test docs; 23,976,756 /
-  5,602,160 / 518,950 tokens. Exact duplicates 0, cross-split duplicates 0,
-  near-duplicate sample audit 0 pairs at Jaccard >= 0.8.
-- Tokenizer: byte-level BPE, vocab 4096, SHA256
+- Recovery: no prior Neuralis code, data, or GitHub repo found
+  (`context/RECOVERY_REPORT.md`).
+- GitHub repo: https://github.com/Web-Designer-Rohan/Neuralis (public, `main`).
+- Dataset: TinyStories V2 (GPT-4), CDLA-Sharing-1.0, raw hashes verified.
+  Processed: 117,509 train / 27,630 val / 2,486 test docs; 23,976,756 /
+  5,602,160 / 518,950 tokens. Exact/cross-split duplicates: 0. Near-dup
+  sample audit: 0 pairs at Jaccard >= 0.8.
+- Tokenizer: byte-level BPE 4096, sha
   `5e5d1befd442b6aa7894869f5e7c6fc178aa8e0f11e3bbc3f5038fdee9a4d27c`.
-- Implementation: tokenizer, model (4.46M params), data, checkpointing,
-  training, evaluation, generation.
-- Unit tests: 18 passed (tokenizer, model, checkpoint/data).
-- Smoke test: 10 training steps OK.
-- Thread benchmark: 2 threads = 4.3k tok/s vs 4 threads = 3.6k tok/s.
+- Model: 4 layers, 256 hidden, 4 heads, SwiGLU 768, RoPE, RMSNorm, tied
+  embeddings, ctx 256, 4,458,752 params.
+- Unit tests: 21 passed.
+- Resume equivalence: bit-exact (12 steps vs 6 + resume), `context/resume-test.json`.
+- Baseline run: 300 steps, 292.1 s, test ppl 35.36 (bigram 35.40).
+- Final run: 4,000 steps, 16.38M tokens, 4,028.5 s, val loss 1.8661
+  (ppl 6.46, 1M-token prefix), test loss 1.8732 (ppl 6.51, full test).
+- Benchmark: ~4,320 tok/s steady-state training; 121.8 tok/s generation;
+  peak RSS ~1,952 MB (training), 1,994 MB (eval); checkpoint 53.6 MB.
+- Checkpoint resumed from released file in a fresh process to step 4002: OK.
+- Docs: README, provenance, architecture, experiments, benchmarks, review.
 
-## In progress
+## Published artifacts
 
-- Baseline experiment (300 steps, `configs/baseline.yaml`, tag `baseline`).
+- Source and docs: GitHub `main`.
+- Release `v0.1.0` with checkpoint, tokenizer, eval JSONs, and SHA256 files.
+- Remote restore test: `scripts/restore_from_remote.sh` passed (clone and
+  required files present).
 
-## Next actions
+## Remaining limitations
 
-1. Finish baseline run and record metrics.
-2. Run `scripts/verify_resume.py` (checkpoint/resume equivalence).
-3. Train final model (`configs/final.yaml`, 4000 steps, tag `final`).
-4. Evaluate held-out metrics + baselines + generation + benchmarks.
-5. Independent review, fix issues, docs, release.
-
-## Known limitations / notes
-
-- No pretrained weights or external LLM services are used.
-- Only a single GitHub remote exists (no independent second backup host).
-- Large artifacts (raw data, checkpoints) are not in Git; small model
-  checkpoint is attached to a GitHub release.
+- Small model trained on 16.4M tokens; repetition/high-temperature
+  degeneracy; single synthetic domain.
+- No architecture ablations; no independent reviewer (self-review only).
+- Single remote backup (GitHub); large raw data and intermediate checkpoints
+  are rebuilt from documented commands, not stored remotely.
+- Val loss uses 1M-token prefix; train loss uses 500k-token prefix.
