@@ -1,0 +1,27 @@
+{
+  "description": "12 steps uninterrupted (A) vs 6 + save/load + 6 (B), separate processes",
+  "checkpoint_a_verified": true,
+  "checkpoint_b_step6_verified": true,
+  "checkpoint_b_final_verified": true,
+  "checkpoint_sizes_mb": {
+    "A": 53.56,
+    "B_step6": 53.56
+  },
+  "comparison": {
+    "model_tensors": 30,
+    "model_exact_equal": true,
+    "model_max_abs_diff": 0.0,
+    "optimizer_state_exact_equal": true,
+    "optimizer_max_abs_diff": 0.0,
+    "step_equal": true,
+    "lr_equal": true,
+    "data_rng_state_equal": true,
+    "torch_rng_equal": true,
+    "numpy_rng_equal": true,
+    "python_rng_equal": true,
+    "tokenizer_sha_equal": true,
+    "data_hashes_equal": true,
+    "required_fields_present": true
+  },
+  "passed": true
+}

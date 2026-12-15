@@ -44,7 +44,7 @@ def _git_sha() -> str:
 
 
 @torch.no_grad()
-def evaluate_windows(model: NeuralisLM, windows: list, batch_size: int = 32) -> float:
+def evaluate_windows(model: NeuralisLM, windows: list, batch_size: int = 16) -> float:
     model.eval()
     total_loss, total_tokens = 0.0, 0
     for i in range(0, len(windows), batch_size):
@@ -53,7 +53,7 @@ def evaluate_windows(model: NeuralisLM, windows: list, batch_size: int = 32) -> 
         y = torch.from_numpy(np.stack([w[1] for w in chunk]).astype(np.int64))
         _, loss = model(x, y)
         n = y.numel()
-        total_loss += float(loss) * n
+        total_loss += float(loss.detach()) * n
         total_tokens += n
     model.train()
     return total_loss / max(1, total_tokens)
@@ -208,7 +208,7 @@ def main(argv: list[str] | None = None) -> dict:
         optimizer.step()
         step += 1
         tokens_seen += tokens_per_step
-        loss_val = float(loss)
+        loss_val = float(loss.detach())
 
         if step % log_every == 0 or step == max_steps:
             now = time.perf_counter()
@@ -223,7 +223,7 @@ def main(argv: list[str] | None = None) -> dict:
                 "tokens_seen": tokens_seen,
             }
             if step % eval_every == 0 or step == max_steps:
-                val_loss = evaluate_windows(model, eval_windows, int(tcfg.get("eval_batch_size", 32)))
+                val_loss = evaluate_windows(model, eval_windows, int(tcfg.get("eval_batch_size", 16)))
                 rec["val_loss"] = round(val_loss, 6)
                 rec["val_ppl"] = round(math.exp(val_loss), 4)
             with open(metrics_path, "a", encoding="utf-8") as f:

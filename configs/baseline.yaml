@@ -13,7 +13,7 @@ model:
   bos_id: 1
   eos_id: 2
 training:
-  threads: 4
+  threads: 2
   batch_size: 16
   grad_accum: 1
   max_steps: 300
@@ -24,7 +24,7 @@ training:
   grad_clip: 1.0
   eval_every: 100
   eval_batches: 20
-  eval_batch_size: 32
+  eval_batch_size: 16
   eval_windows: 64
   checkpoint_every: 300
   log_every: 50

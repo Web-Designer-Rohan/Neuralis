@@ -18,6 +18,9 @@ from .data import fixed_windows, load_split_tokens
 from .model import ModelConfig, NeuralisLM
 from .tokenizer import EOS_ID, NeuralisTokenizer
 
+VAL_EVAL_TOKENS = 1_000_000
+TRAIN_PREFIX_TOKENS = 500_000
+
 PROMPTS = [
     "Once upon a time",
     "Lily the little cat",
@@ -36,7 +39,7 @@ GEN_SETTINGS = [
 
 
 @torch.no_grad()
-def nll_on_tokens(model: NeuralisLM, arr: np.ndarray, ctx: int, batch_size: int = 64) -> dict:
+def nll_on_tokens(model: NeuralisLM, arr: np.ndarray, ctx: int, batch_size: int = 16) -> dict:
     """Token-weighted NLL and perplexity over non-overlapping windows."""
     model.eval()
     windows = fixed_windows(arr, ctx)
@@ -47,7 +50,7 @@ def nll_on_tokens(model: NeuralisLM, arr: np.ndarray, ctx: int, batch_size: int 
         y = torch.from_numpy(np.stack([w[1] for w in chunk]).astype(np.int64))
         _, loss = model(x, y)
         n = y.numel()
-        total_loss += float(loss) * n
+        total_loss += float(loss.detach()) * n
         total_tokens += n
     loss = total_loss / max(1, total_tokens)
     return {"loss": loss, "perplexity": math.exp(loss), "tokens": total_tokens, "windows": len(windows)}
@@ -140,7 +143,6 @@ def memorization_check(samples: list[dict], train_jsonl: Path, ref_docs: int = 5
     }
 
 
-@torch.no_grad()
 def benchmark(model: NeuralisLM, tcfg: dict, ctx: int, seed: int = 7) -> dict:
     torch.manual_seed(seed)
     bs = int(tcfg["batch_size"])
@@ -164,20 +166,21 @@ def benchmark(model: NeuralisLM, tcfg: dict, ctx: int, seed: int = 7) -> dict:
     step_t = float(np.median(times))
     train_tok_s = bs * ctx / step_t
     model.eval()
-    gen_prompt = torch.tensor([[1, 100, 101, 102]], dtype=torch.long)
-    gen_times = []
-    for _ in range(3):
-        t0 = time.perf_counter()
-        model.generate(gen_prompt, max_new_tokens=128, do_sample=False)
-        gen_times.append(time.perf_counter() - t0)
-    gen_t = float(np.median(gen_times))
-    xb = torch.randint(3, model.cfg.vocab_size, (1, 128))
-    inf_times = []
-    for _ in range(5):
-        t0 = time.perf_counter()
-        model(xb)
-        inf_times.append(time.perf_counter() - t0)
-    inf_t = float(np.median(inf_times))
+    with torch.no_grad():
+        gen_prompt = torch.tensor([[1, 100, 101, 102]], dtype=torch.long)
+        gen_times = []
+        for _ in range(3):
+            t0 = time.perf_counter()
+            model.generate(gen_prompt, max_new_tokens=128, do_sample=False)
+            gen_times.append(time.perf_counter() - t0)
+        gen_t = float(np.median(gen_times))
+        xb = torch.randint(3, model.cfg.vocab_size, (1, 128))
+        inf_times = []
+        for _ in range(5):
+            t0 = time.perf_counter()
+            model(xb)
+            inf_times.append(time.perf_counter() - t0)
+        inf_t = float(np.median(inf_times))
     return {
         "threads": torch.get_num_threads(),
         "train_step_seconds_median": round(step_t, 4),
@@ -226,11 +229,17 @@ def main(argv: list[str] | None = None) -> dict:
     test_arr = load_split_tokens(data_dir, "test")
 
     t0 = time.perf_counter()
-    val_metrics = nll_on_tokens(model, val_arr, ctx)
+    # Val: deterministic 1M-token prefix of the validation split (full val is
+    # too slow to score on CPU). Test: all tokens of the held-out test split.
+    val_prefix = val_arr[: min(len(val_arr), VAL_EVAL_TOKENS)]
+    val_metrics = nll_on_tokens(model, val_prefix, ctx)
+    val_metrics["subset"] = f"first {len(val_prefix)} of {len(val_arr)} tokens"
     test_metrics = nll_on_tokens(model, test_arr, ctx)
+    test_metrics["subset"] = f"all {len(test_arr)} tokens"
     # training-split loss on a bounded deterministic prefix for reference
-    train_prefix = train_arr[: min(len(train_arr), 2_000_000)]
+    train_prefix = train_arr[: min(len(train_arr), TRAIN_PREFIX_TOKENS)]
     train_metrics = nll_on_tokens(model, train_prefix, ctx)
+    train_metrics["subset"] = f"first {len(train_prefix)} of {len(train_arr)} tokens"
 
     baselines = {
         "unigram": baseline_unigram(train_arr, test_arr, mcfg.vocab_size),
@@ -248,7 +257,7 @@ def main(argv: list[str] | None = None) -> dict:
         "parameter_count": model.num_parameters(),
         "parameter_count_non_embedding": model.num_parameters(non_embedding=True),
         "model_config": mcfg.to_dict(),
-        "train_loss_prefix_2M_tokens": train_metrics,
+        "train_loss_prefix": train_metrics,
         "val_loss": val_metrics,
         "test_loss": test_metrics,
         "baselines_on_test": baselines,
